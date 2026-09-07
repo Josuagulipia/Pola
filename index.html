@@ -333,6 +333,62 @@
 
   footer{ text-align:center; color:var(--ink-dim); font-size:11.5px; margin-top:18px; opacity:0.6; }
 
+  /* ---------- GRAND FINALE / HADIAH MERIAH ---------- */
+  .panel.final-celebrate{ animation: glow-pulse 1.8s ease-in-out infinite; }
+  @keyframes glow-pulse{
+    0%,100%{ box-shadow: 0 20px 40px -20px rgba(0,0,0,0.6), 0 0 0 0 rgba(245,185,66,0.35); }
+    50%{ box-shadow: 0 20px 40px -20px rgba(0,0,0,0.6), 0 0 46px 12px rgba(245,185,66,0.45); }
+  }
+  .result-icon.final-icon{
+    width:88px; height:88px; font-size:46px;
+    animation: trophy-bounce 1.2s ease-in-out infinite;
+  }
+  @keyframes trophy-bounce{
+    0%,100%{ transform: translateY(0) rotate(-4deg); }
+    50%{ transform: translateY(-8px) rotate(4deg); }
+  }
+  .reward-box{
+    max-width:440px; margin:4px auto 20px;
+    background: linear-gradient(180deg, rgba(245,185,66,0.16), rgba(245,185,66,0.04));
+    border:1.5px solid var(--gold);
+    border-radius:16px;
+    padding:16px 18px;
+    display:none;
+  }
+  .reward-box.show{ display:block; }
+  .reward-box .reward-title{
+    font-family:var(--font-display); color:var(--gold);
+    font-size:clamp(15px,1.8vw,18px); margin:0 0 4px;
+  }
+  .reward-box .reward-sub{ color:var(--ink-dim); font-size:13px; margin:0; }
+  .reward-sparkles{ font-size:20px; letter-spacing:6px; margin-bottom:8px; }
+
+  .confetti-container{
+    position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:9999;
+  }
+  .confetti-piece{
+    position:absolute; top:-16px; opacity:0.95;
+    animation-name: confetti-fall; animation-timing-function: linear; animation-fill-mode: forwards;
+    border-radius:2px;
+  }
+  @keyframes confetti-fall{
+    0%{ transform: translateY(-16px) rotate(0deg); opacity:1; }
+    100%{ transform: translateY(110vh) rotate(720deg); opacity:0.85; }
+  }
+  .firework-emoji{
+    position:fixed; pointer-events:none; z-index:9999;
+    animation: firework-pop 1.6s ease-out forwards;
+  }
+  @keyframes firework-pop{
+    0%{ transform: translateY(0) scale(0.4); opacity:0; }
+    15%{ opacity:1; }
+    100%{ transform: translateY(-120px) scale(1.3); opacity:0; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .panel.final-celebrate, .result-icon.final-icon, .confetti-piece, .firework-emoji{ animation:none !important; }
+  }
+
   @media (max-width:760px){
     .arena{ grid-template-columns:1fr; }
     .versus{ padding-top:0; flex-direction:row; gap:8px; }
@@ -385,7 +441,9 @@
         <div class="case-item"><span class="num">2</span> Pola Berkembang — kelompok bentuk lebih panjang</div>
         <div class="case-item"><span class="num">3</span> Pola Bilangan — aturan tambah &amp; kurang</div>
         <div class="case-item"><span class="num">4</span> Pola Bilangan Rumit — kali, deret istimewa</div>
+        <div class="case-item"><span class="num">5</span> Kasus Spesial — huruf, bilangan prima, dan aturan gabungan</div>
       </div>
+      <p style="font-size:12.5px; color:var(--gold); font-weight:700; margin:-10px 0 18px;">🏆 Setiap kasus berisi 10 soal. Pemenang kasus terakhir dapat perayaan spesial!</p>
       <button class="btn-primary" id="btn-start">Mulai Duel</button>
     </section>
 
@@ -446,9 +504,14 @@
 
     <!-- SCREEN: FINAL -->
     <section id="screen-final" class="hidden center-text">
-      <div class="result-icon">🏆</div>
+      <div class="result-icon" id="final-icon">🏆</div>
       <h2 class="final-headline" id="final-headline">Pemenangnya adalah...</h2>
       <p class="final-sub" id="final-sub"></p>
+      <div class="reward-box" id="reward-box">
+        <div class="reward-sparkles">✨🎉✨🎊✨</div>
+        <p class="reward-title" id="reward-title">Gelar: Master Detektif Pola!</p>
+        <p class="reward-sub" id="reward-sub-text">Berhasil menuntaskan seluruh 5 kasus dengan gemilang.</p>
+      </div>
       <div class="compare-bars" id="final-bars"></div>
       <div class="actions">
         <button class="btn-primary" id="btn-restart">Main Lagi</button>
@@ -493,7 +556,7 @@
   const LEVELS = [
     {
       title:"Kasus 1: Pola Berulang",
-      tag:"Kasus 1 dari 4",
+      tag:"Kasus 1 dari 5",
       type:"shape",
       desc:"Setiap deret ini punya sekelompok bentuk yang berulang terus-menerus. Temukan kelompok yang berulang, lalu sentuh bentuk yang seharusnya muncul selanjutnya secepat mungkin.",
       example:[shapeKey("circle","coral"),shapeKey("square","sky"),shapeKey("circle","coral"),shapeKey("square","sky"),null],
@@ -507,12 +570,22 @@
         { sequence:[shapeKey("diamond","violet"),shapeKey("diamond","violet"),shapeKey("circle","coral"),shapeKey("diamond","violet"),shapeKey("diamond","violet"),shapeKey("circle","coral"),shapeKey("diamond","violet"),shapeKey("diamond","violet"),null],
           answer:shapeKey("circle","coral"), distractors:[shapeKey("diamond","violet"),shapeKey("square","sky"),shapeKey("hexagon","mint")] },
         { sequence:[shapeKey("star","amber"),shapeKey("circle","coral"),shapeKey("circle","coral"),shapeKey("star","amber"),shapeKey("circle","coral"),shapeKey("circle","coral"),shapeKey("star","amber"),shapeKey("circle","coral"),null],
-          answer:shapeKey("circle","coral"), distractors:[shapeKey("star","amber"),shapeKey("triangle","mint"),shapeKey("diamond","violet")] }
+          answer:shapeKey("circle","coral"), distractors:[shapeKey("star","amber"),shapeKey("triangle","mint"),shapeKey("diamond","violet")] },
+        { sequence:[shapeKey("square","sky"),shapeKey("star","amber"),shapeKey("square","sky"),shapeKey("star","amber"),shapeKey("square","sky"),shapeKey("star","amber"),shapeKey("square","sky"),null],
+          answer:shapeKey("star","amber"), distractors:[shapeKey("square","sky"),shapeKey("triangle","mint"),shapeKey("diamond","violet")] },
+        { sequence:[shapeKey("circle","coral"),shapeKey("diamond","violet"),shapeKey("diamond","violet"),shapeKey("circle","coral"),shapeKey("diamond","violet"),shapeKey("diamond","violet"),shapeKey("circle","coral"),shapeKey("diamond","violet"),null],
+          answer:shapeKey("diamond","violet"), distractors:[shapeKey("circle","coral"),shapeKey("square","sky"),shapeKey("star","amber")] },
+        { sequence:[shapeKey("hexagon","sky"),shapeKey("star","amber"),shapeKey("hexagon","sky"),shapeKey("star","amber"),shapeKey("hexagon","sky"),shapeKey("star","amber"),shapeKey("hexagon","sky"),null],
+          answer:shapeKey("star","amber"), distractors:[shapeKey("hexagon","sky"),shapeKey("circle","coral"),shapeKey("diamond","violet")] },
+        { sequence:[shapeKey("square","sky"),shapeKey("square","sky"),shapeKey("diamond","violet"),shapeKey("square","sky"),shapeKey("square","sky"),shapeKey("diamond","violet"),shapeKey("square","sky"),shapeKey("square","sky"),null],
+          answer:shapeKey("diamond","violet"), distractors:[shapeKey("square","sky"),shapeKey("circle","coral"),shapeKey("star","amber")] },
+        { sequence:[shapeKey("circle","coral"),shapeKey("hexagon","mint"),shapeKey("circle","coral"),shapeKey("hexagon","mint"),shapeKey("circle","coral"),shapeKey("hexagon","mint"),shapeKey("circle","coral"),null],
+          answer:shapeKey("hexagon","mint"), distractors:[shapeKey("circle","coral"),shapeKey("triangle","mint"),shapeKey("square","sky")] }
       ]
     },
     {
       title:"Kasus 2: Pola Berkembang",
-      tag:"Kasus 2 dari 4",
+      tag:"Kasus 2 dari 5",
       type:"shape",
       desc:"Kelompok yang berulang kali ini lebih panjang. Hitung dulu berapa banyak setiap bentuk muncul sebelum berganti, baru sentuh jawabannya.",
       example:[shapeKey("square","sky"),shapeKey("square","sky"),shapeKey("triangle","mint"),shapeKey("triangle","mint"),shapeKey("square","sky"),shapeKey("square","sky"),null],
@@ -526,12 +599,22 @@
         { sequence:[shapeKey("star","amber"),shapeKey("star","amber"),shapeKey("star","amber"),shapeKey("circle","coral"),shapeKey("star","amber"),shapeKey("star","amber"),shapeKey("star","amber"),shapeKey("circle","coral"),null],
           answer:shapeKey("star","amber"), distractors:[shapeKey("circle","coral"),shapeKey("hexagon","mint"),shapeKey("diamond","violet")] },
         { sequence:[shapeKey("diamond","violet"),shapeKey("diamond","violet"),shapeKey("hexagon","mint"),shapeKey("diamond","violet"),shapeKey("diamond","violet"),shapeKey("hexagon","mint"),shapeKey("diamond","violet"),shapeKey("diamond","violet"),null],
-          answer:shapeKey("hexagon","mint"), distractors:[shapeKey("diamond","violet"),shapeKey("circle","coral"),shapeKey("square","sky")] }
+          answer:shapeKey("hexagon","mint"), distractors:[shapeKey("diamond","violet"),shapeKey("circle","coral"),shapeKey("square","sky")] },
+        { sequence:[shapeKey("square","sky"),shapeKey("square","sky"),shapeKey("hexagon","mint"),shapeKey("hexagon","mint"),shapeKey("triangle","mint"),shapeKey("square","sky"),shapeKey("square","sky"),shapeKey("hexagon","mint"),shapeKey("hexagon","mint"),null],
+          answer:shapeKey("triangle","mint"), distractors:[shapeKey("square","sky"),shapeKey("hexagon","mint"),shapeKey("circle","coral")] },
+        { sequence:[shapeKey("diamond","violet"),shapeKey("star","amber"),shapeKey("star","amber"),shapeKey("star","amber"),shapeKey("diamond","violet"),shapeKey("star","amber"),shapeKey("star","amber"),shapeKey("star","amber"),shapeKey("diamond","violet"),null],
+          answer:shapeKey("star","amber"), distractors:[shapeKey("diamond","violet"),shapeKey("circle","coral"),shapeKey("square","sky")] },
+        { sequence:[shapeKey("circle","coral"),shapeKey("circle","coral"),shapeKey("square","sky"),shapeKey("triangle","mint"),shapeKey("triangle","mint"),shapeKey("circle","coral"),shapeKey("circle","coral"),shapeKey("square","sky"),shapeKey("triangle","mint"),null],
+          answer:shapeKey("triangle","mint"), distractors:[shapeKey("square","sky"),shapeKey("circle","coral"),shapeKey("star","amber")] },
+        { sequence:[shapeKey("hexagon","mint"),shapeKey("hexagon","mint"),shapeKey("hexagon","mint"),shapeKey("diamond","violet"),shapeKey("diamond","violet"),shapeKey("hexagon","mint"),shapeKey("hexagon","mint"),shapeKey("hexagon","mint"),shapeKey("diamond","violet"),null],
+          answer:shapeKey("diamond","violet"), distractors:[shapeKey("hexagon","mint"),shapeKey("circle","coral"),shapeKey("square","sky")] },
+        { sequence:[shapeKey("star","amber"),shapeKey("circle","coral"),shapeKey("square","sky"),shapeKey("square","sky"),shapeKey("star","amber"),shapeKey("circle","coral"),shapeKey("square","sky"),shapeKey("square","sky"),shapeKey("star","amber"),null],
+          answer:shapeKey("circle","coral"), distractors:[shapeKey("square","sky"),shapeKey("star","amber"),shapeKey("triangle","mint")] }
       ]
     },
     {
       title:"Kasus 3: Pola Bilangan",
-      tag:"Kasus 3 dari 4",
+      tag:"Kasus 3 dari 5",
       type:"number",
       desc:"Sekarang buktimu berupa angka. Cari selisih antar bilangan yang berdekatan — apakah selalu bertambah atau berkurang dengan jumlah yang sama?",
       example:[2,4,6,8,null],
@@ -540,12 +623,17 @@
         { sequence:[5,10,15,20,null], answer:25, distractors:[22,24,30] },
         { sequence:[20,18,16,14,null], answer:12, distractors:[10,13,15] },
         { sequence:[1,3,5,7,null], answer:9, distractors:[8,10,11] },
-        { sequence:[3,6,9,12,null], answer:15, distractors:[14,16,18] }
+        { sequence:[3,6,9,12,null], answer:15, distractors:[14,16,18] },
+        { sequence:[100,95,90,85,null], answer:80, distractors:[75,82,90] },
+        { sequence:[7,14,21,28,null], answer:35, distractors:[30,34,42] },
+        { sequence:[50,45,40,35,null], answer:30, distractors:[25,28,32] },
+        { sequence:[4,8,12,16,null], answer:20, distractors:[18,22,24] },
+        { sequence:[90,80,70,60,null], answer:50, distractors:[40,45,55] }
       ]
     },
     {
       title:"Kasus 4: Pola Bilangan Rumit",
-      tag:"Kasus 4 dari 4",
+      tag:"Kasus 4 dari 5",
       type:"number",
       desc:"Ini kasus paling menantang: aturannya bisa berupa perkalian, deret istimewa, atau bilangan kuadrat. Perhatikan hubungan antar angka dengan sangat cermat.",
       example:[1,2,4,8,null],
@@ -554,7 +642,31 @@
         { sequence:[1,1,2,3,5,null], answer:8, distractors:[6,7,9] },
         { sequence:[100,90,80,70,null], answer:60, distractors:[50,65,55] },
         { sequence:[3,6,12,24,null], answer:48, distractors:[36,30,42] },
-        { sequence:[1,4,9,16,null], answer:25, distractors:[20,24,21] }
+        { sequence:[1,4,9,16,null], answer:25, distractors:[20,24,21] },
+        { sequence:[5,10,20,40,null], answer:80, distractors:[60,70,90] },
+        { sequence:[2,3,5,8,13,null], answer:21, distractors:[18,20,23] },
+        { sequence:[1,8,27,64,null], answer:125, distractors:[100,110,121] },
+        { sequence:[1,2,4,7,11,null], answer:16, distractors:[13,15,17] },
+        { sequence:[3,9,27,81,null], answer:243, distractors:[162,216,270] }
+      ]
+    },
+    {
+      title:"Kasus 5: Kasus Spesial — Pola Campuran",
+      tag:"Kasus 5 dari 5",
+      type:"mixed",
+      desc:"Kasus pamungkas! Aturannya bisa berupa huruf abjad, bilangan prima, bilangan segitiga, kuadrat, faktorial, bahkan gabungan dua operasi berbeda. Baca setiap deret dengan sangat teliti sebelum menjawab.",
+      example:["A","C","E","G",null],
+      questions:[
+        { sequence:["A","C","E","G",null], answer:"I", distractors:["H","J","F"] },
+        { sequence:[2,3,5,7,null], answer:11, distractors:[9,10,13] },
+        { sequence:[1,3,6,10,null], answer:15, distractors:[12,14,21] },
+        { sequence:[11,22,33,44,null], answer:55, distractors:[45,54,66] },
+        { sequence:[5,7,6,8,7,9,8,null], answer:10, distractors:[9,11,6] },
+        { sequence:[2,6,18,54,null], answer:162, distractors:[108,150,216] },
+        { sequence:["B","D","F","H",null], answer:"J", distractors:["I","K","G"] },
+        { sequence:[100,50,52,26,28,null], answer:14, distractors:[12,15,16] },
+        { sequence:[0,3,8,15,24,null], answer:35, distractors:[30,33,36] },
+        { sequence:[1,2,6,24,null], answer:120, distractors:[60,96,144] }
       ]
     }
   ];
@@ -640,6 +752,7 @@
   }
 
   function showLevelIntro(idx){
+    state.levelIndex = idx;
     const level = LEVELS[idx];
     $("li-tag").textContent = level.tag;
     $("li-title").textContent = level.title;
@@ -797,21 +910,73 @@
     else { showLevelIntro(state.levelIndex + 1); }
   }
 
+  function launchConfetti(){
+    const container = document.createElement("div");
+    container.className = "confetti-container";
+    document.body.appendChild(container);
+    const colors = ["var(--gold)","var(--coral)","var(--sky)","var(--violet)","var(--mint)","var(--teal)","var(--p1)","var(--p2)"];
+    const pieceCount = 110;
+    for(let i=0;i<pieceCount;i++){
+      const piece = document.createElement("div");
+      piece.className = "confetti-piece";
+      piece.style.left = (Math.random()*100)+"vw";
+      piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+      const w = 6 + Math.random()*6;
+      const h = 10 + Math.random()*10;
+      piece.style.width = w+"px";
+      piece.style.height = h+"px";
+      piece.style.animationDuration = (2.6 + Math.random()*2.4)+"s";
+      piece.style.animationDelay = (Math.random()*1.4)+"s";
+      container.appendChild(piece);
+    }
+    setTimeout(()=>{ container.remove(); }, 6500);
+  }
+
+  function launchFireworks(){
+    const emojis = ["🎉","🎊","✨","🌟","🏅"];
+    const bursts = 14;
+    for(let i=0;i<bursts;i++){
+      setTimeout(()=>{
+        const el = document.createElement("div");
+        el.className = "firework-emoji";
+        el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        el.style.left = (10 + Math.random()*80)+"vw";
+        el.style.top = (35 + Math.random()*45)+"vh";
+        el.style.fontSize = (22 + Math.random()*20)+"px";
+        document.body.appendChild(el);
+        setTimeout(()=> el.remove(), 1700);
+      }, i*220);
+    }
+  }
+
   function showFinal(){
     const s1 = state.scores[1], s2 = state.scores[2];
     renderCompareBars("final-bars");
+    const rewardBox = $("reward-box");
     if(s1 === s2){
       $("final-headline").textContent = "🤝 Hasil Seri!";
       $("final-sub").textContent = state.names[1]+" dan "+state.names[2]+" sama-sama tangguh membaca pola, dengan "+s1+" poin masing-masing.";
+      $("reward-title").textContent = "Gelar: Duo Detektif Pola Terhebat!";
+      $("reward-sub-text").textContent = "Kalian berdua layak dapat piala — bagi rata kejayaannya!";
     } else {
       const winnerSide = s1 > s2 ? 1 : 2;
       $("final-headline").textContent = "🏆 "+state.names[winnerSide]+" Menang!";
       $("final-sub").textContent = state.names[winnerSide]+" unggul dengan "+state.scores[winnerSide]+" poin melawan "+state.scores[winnerSide===1?2:1]+" poin.";
+      $("reward-title").textContent = "🏅 Gelar: Master Detektif Pola Sejati, "+state.names[winnerSide]+"!";
+      $("reward-sub-text").textContent = "Sukses menuntaskan seluruh 5 kasus dan menaklukkan semua pola tersulit.";
     }
+    rewardBox.classList.add("show");
+    $("final-icon").classList.add("final-icon");
+    document.querySelector(".panel").classList.add("final-celebrate");
     showScreen("final");
+    launchConfetti();
+    launchFireworks();
   }
 
   function restart(){
+    document.querySelector(".panel").classList.remove("final-celebrate");
+    $("reward-box").classList.remove("show");
+    $("final-icon").classList.remove("final-icon");
     showScreen("intro");
   }
 
